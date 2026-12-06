@@ -3,38 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#d9480f">
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KRISPY POS">
 <title>KRISPY POS</title>
 <style>
-:root{--bg:#fff8ef;--card:#fff;--ink:#2b1d10;--mute:#7a6a5a;--brand:#d9480f;--ok:#2f9e44;--qr:#1c7ed6;--line:#ead9c4}
-@media (prefers-color-scheme:dark){:root{--bg:#1c1510;--card:#2a2018;--ink:#f6ebdd;--mute:#b3a08c;--line:#4a3a2c}}
+:root{--bg:#ffffff;--card:#ffffff;--ink:#000000;--mute:#3a3a3a;--brand:#c1121f;--ok:#157a32;--qr:#0b57c2;--line:#9a9a9a;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.4 system-ui,sans-serif;padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
 header{position:sticky;top:0;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 12px 8px;z-index:5;border-bottom:1px solid var(--line)}
 .tabs{display:flex;gap:6px}
-.tabs button{flex:1;padding:10px 4px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:15px;font-weight:600}
-.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tabs button{flex:1;padding:10px 4px;border:2px solid #000;background:var(--card);color:var(--ink);border-radius:10px;font-size:15px;font-weight:600}
+.tabs button.on{background:#000;color:#fff;border-color:#000}
 main{padding:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.prod{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 8px;min-height:104px;text-align:center;color:var(--ink);position:relative;font-size:16px}
+.prod{background:var(--card);border:2px solid #000;border-radius:14px;padding:14px 8px;min-height:104px;text-align:center;color:var(--ink);position:relative;font-size:16px}
 .prod:last-child:nth-child(odd){grid-column:1/-1;min-height:76px}
-.prod b{display:block;font-size:16px}
-.prod span{display:block;color:var(--brand);font-weight:700;font-size:18px;margin-top:4px}
+.prod b{display:block;font-size:17px;font-weight:800}
+.prod span{display:block;color:var(--brand);font-weight:800;font-size:20px;margin-top:4px}
 .prod i{position:absolute;top:6px;right:8px;background:var(--brand);color:#fff;border-radius:99px;min-width:26px;padding:1px 7px;font-style:normal;font-weight:700;font-size:14px}
 .prod:active{transform:scale(.97)}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:3px solid #000;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
 .sum{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
-.sum .lines{font-size:13px;color:var(--mute);flex:1;min-width:0}
+.sum .lines{font-size:14px;color:var(--mute);flex:1;min-width:0}
 .sum .tot{font-size:26px;font-weight:800;white-space:nowrap}
 .pay{display:flex;gap:8px}
 .pay button{flex:1;padding:14px 4px;border:0;border-radius:12px;font-size:17px;font-weight:700;color:#fff}
-#b-cash{background:var(--ok)}#b-qr{background:var(--qr)}#b-clr{background:var(--line);color:var(--ink);flex:.6}
+#b-cash{background:var(--ok)}#b-qr{background:var(--qr)}#b-clr{background:#fff;color:#000;border:2px solid #000;flex:.6}
 .pay button:disabled{opacity:.35}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .card h3{margin:0 0 8px;font-size:16px}
@@ -50,7 +49,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;b
 input[type=number],input[type=date],input[type=text]{padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:var(--bg);color:var(--ink);min-width:0}
 input[type=number]{width:92px}
 input[type=text]{flex:1}
-.note{color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:14px}
 .lnk{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
 .mbox{background:var(--card);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
@@ -94,9 +93,9 @@ label.lab{display:block;font-size:14px;font-weight:600;margin-top:8px}
     <table id="s-pay" style="margin-top:8px"></table>
   </div>
   <div class="card">
-    <a class="btn" id="wa" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;background:#25a244;font-size:17px">Send to WhatsApp</a>
+    <a class="btn" id="wa" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;background:#157a32;font-size:17px">Send to WhatsApp</a>
     <textarea id="x-w" class="vh" readonly></textarea>
-    <button class="btn" id="b-tg" style="background:#229ed9;font-size:17px">Send summary to Telegram</button>
+    <button class="btn" id="b-tg" style="background:#0b6fb4;font-size:17px">Send summary to Telegram</button>
     <button class="lnk" id="b-copy">Copy text only</button>
     <div class="note" id="copymsg" style="text-align:center"></div>
   </div>
@@ -148,13 +147,27 @@ label.lab{display:block;font-size:14px;font-weight:600;margin-top:8px}
     <label class="lab" for="c-chat">Chat ID</label>
     <input type="text" class="field" id="c-chat" autocomplete="off" inputmode="numeric" placeholder="e.g. -1001234567890">
     <div class="row"><span>Send the proof photo with each sale</span><input type="checkbox" id="c-photo"></div>
-    <button class="btn" id="c-test" style="background:#229ed9">Send test notification</button>
+    <button class="btn" id="c-test" style="background:#0b6fb4">Send test notification</button>
     <div class="note" id="c-msg" style="margin-top:6px"></div>
     <div class="note" id="c-queue" style="margin-top:6px"></div>
+  </div>
+  <div class="card">
+    <h3>Boss PIN</h3>
+    <div class="note">The PIN locks Today, Menu and Settings. They lock again when you go back to Sell.</div>
+    <button class="btn sec" id="c-pin">Change PIN</button>
   </div>
 </main>
 
 <div class="toast" id="toast"></div>
+
+<div class="modal" id="pinbox" style="align-items:center"><div class="mbox" style="border-radius:18px;text-align:center">
+  <h3 id="p-title">Enter PIN</h3>
+  <div class="note" id="p-sub"></div>
+  <input type="password" id="p-in" class="field" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" style="text-align:center;font-size:28px;letter-spacing:8px;margin-top:12px">
+  <div class="note warn" id="p-err"></div>
+  <button class="btn" id="p-ok">OK</button>
+  <button class="btn sec" id="p-cancel">Cancel</button>
+</div></div>
 
 <div class="modal" id="modal"><div class="mbox">
   <h3 id="m-title"></h3>
@@ -562,10 +575,42 @@ function tab(n){
   ['sell','today','menu','set'].forEach(function(k){$('t-'+k).className=k===n?'on':'';});
   if(n==='today')renderDay();if(n==='menu')renderMenu();if(n==='sell')renderCart();if(n==='set')renderSet();
 }
-$('t-sell').addEventListener('click',function(){tab('sell');});
-$('t-today').addEventListener('click',function(){tab('today');});
-$('t-menu').addEventListener('click',function(){tab('menu');});
-$('t-set').addEventListener('click',function(){tab('set');});
+/* Boss PIN for Today, Menu and Settings */
+var PKEY='pos_gerai_pin',unlocked=false,pinNext=null,pinStage='enter',pinFirst='',pinFails=0,pinWait=0;
+function ph(s){var x=5381,t='krispy:'+s;for(var i=0;i<t.length;i++)x=(((x<<5)+x)^t.charCodeAt(i))>>>0;return 'h'+x.toString(36);}
+function pinStored(){try{return localStorage.getItem(PKEY);}catch(e){return null;}}
+function showPin(err){
+  var t={enter:['Enter PIN','For the boss only.'],'new':['Set a new PIN','Choose 4 to 6 digits and write it down somewhere safe.'],confirm:['Confirm PIN','Enter the same PIN again.']}[pinStage];
+  $('p-title').textContent=t[0];$('p-sub').textContent=t[1];$('p-err').textContent=err||'';
+  $('p-in').value='';$('pinbox').style.display='flex';setTimeout(function(){$('p-in').focus();},50);
+}
+function askPin(next){
+  if(unlocked){next();return;}
+  pinNext=next;pinStage=pinStored()?'enter':'new';showPin();
+}
+function pinDone(){unlocked=true;$('pinbox').style.display='none';var n=pinNext;pinNext=null;if(n)n();}
+$('p-ok').addEventListener('click',function(){
+  var v=$('p-in').value.trim();
+  if(pinStage==='enter'){
+    if(Date.now()<pinWait){$('p-err').textContent='Too many tries. Wait 30 seconds.';return;}
+    if(ph(v)===pinStored()){pinFails=0;pinDone();return;}
+    pinFails++;if(pinFails>=5){pinFails=0;pinWait=Date.now()+30000;}
+    $('p-in').value='';$('p-err').textContent='Wrong PIN.';return;
+  }
+  if(!/^\d{4,6}$/.test(v)){$('p-err').textContent='Use 4 to 6 digits.';return;}
+  if(pinStage==='new'){pinFirst=v;pinStage='confirm';showPin();return;}
+  if(v!==pinFirst){pinStage='new';showPin('The PINs did not match. Try again.');return;}
+  try{localStorage.setItem(PKEY,ph(v));}catch(e){}
+  toast('PIN saved');pinDone();
+});
+$('p-in').addEventListener('keydown',function(e){if(e.key==='Enter')$('p-ok').click();});
+$('p-cancel').addEventListener('click',function(){pinNext=null;$('pinbox').style.display='none';});
+$('c-pin').addEventListener('click',function(){pinNext=null;pinStage='new';showPin();});
+
+$('t-sell').addEventListener('click',function(){unlocked=false;tab('sell');});
+$('t-today').addEventListener('click',function(){askPin(function(){tab('today');});});
+$('t-menu').addEventListener('click',function(){askPin(function(){tab('menu');});});
+$('t-set').addEventListener('click',function(){askPin(function(){tab('set');});});
 
 renderCart();
 flush();

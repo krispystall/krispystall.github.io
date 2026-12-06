@@ -1,6 +1,6 @@
 {
-  "name": "KRISPY POS",
-  "short_name": "KRISPY POS",
+  "name": "KRISPY",
+  "short_name": "KRISPY",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

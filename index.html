@@ -92,6 +92,7 @@ label.lab{display:block;font-size:14px;font-weight:600;margin-top:8px}
     <div class="row"><b>Date</b><input type="date" id="day"></div>
     <div class="big" id="s-total">RM 0.00</div>
     <div class="note" id="s-count"></div>
+    <div class="note warn" id="s-old"></div>
     <table id="s-units" style="margin-top:8px"></table>
     <table id="s-pay" style="margin-top:8px"></table>
   </div>
@@ -108,7 +109,7 @@ label.lab{display:block;font-size:14px;font-weight:600;margin-top:8px}
   </div>
   <div class="card">
     <h3>Close the day</h3>
-    <div class="note">Deletes all of today's sales and photos. Do this after you have sent the summary.</div>
+    <div class="note">Deletes all sales and photos saved on this phone. Do this after you have sent the summary.</div>
     <button class="btn red" id="b-close">Close day and start new</button>
     <div id="confirm" style="display:none">
       <div class="note" style="margin-top:8px">Are you sure? Today's sales will be deleted.</div>
@@ -334,11 +335,15 @@ $('b-qr').addEventListener('click',function(){openPay('qr');});
 $('b-clr').addEventListener('click',function(){cart={};renderCart();});
 $('v-close').addEventListener('click',function(){$('viewer').style.display='none';});
 
-/* Today */
+/* Today (sales are grouped by calendar date) */
+function dayOf(t){var d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function salesOn(day){return S.sales.filter(function(s){return dayOf(s.t)===day;});}
+var viewDay=today();
+var DEV=(function(){try{var v=localStorage.getItem('pos_gerai_dev');if(!v){v=Math.floor(Math.random()*65536).toString(16).toUpperCase();while(v.length<4)v='0'+v;localStorage.setItem('pos_gerai_dev',v);}return v;}catch(e){return '????';}})();
 function stats(){
   var u={},names={},cash=0,qr=0,total=0;
   S.products.forEach(function(p){u[p.id]=0;names[p.id]=p.name;});
-  S.sales.forEach(function(s){
+  salesOn(viewDay).forEach(function(s){
     total+=s.total;if(s.pay==='qr')qr+=s.total;else cash+=s.total;
     for(var k in s.items){if(!(k in u)){u[k]=0;names[k]=s.items[k].n||k;}u[k]+=s.items[k].q;}
   });
@@ -354,8 +359,9 @@ function fillTable(tbl,rows){
 }
 function renderSales(){
   var el=$('s-list');el.innerHTML='';
-  if(!S.sales.length){var n=document.createElement('div');n.className='note';n.textContent='No sales yet.';el.appendChild(n);return;}
-  S.sales.slice().reverse().forEach(function(s){
+  var list=salesOn(viewDay);
+  if(!list.length){var n=document.createElement('div');n.className='note';n.textContent='No sales on this date.';el.appendChild(n);return;}
+  list.slice().reverse().forEach(function(s){
     var r=document.createElement('div');r.className='sale';
     var im=document.createElement('img');im.alt='';
     var inf=document.createElement('div');inf.className='info';
@@ -372,20 +378,21 @@ function renderSales(){
   });
 }
 function renderDay(){
-  var st=stats();
-  $('day').value=S.day||today();
+  var st=stats(),n=salesOn(viewDay).length,other=S.sales.length-n;
+  $('day').value=viewDay;
   $('s-total').textContent='Sales '+money(st.total);
-  $('s-count').textContent=S.sales.length+' transactions';
+  $('s-count').textContent=n+' transactions';
+  $('s-old').textContent=other?other+' sale(s) from other dates are also saved on this phone. Pick a date above to see them. Close day clears everything.':'';
   var ids=Object.keys(st.u);
   fillTable($('s-units'),ids.map(function(k){return [st.names[k],st.u[k]+' units'];}));
   fillTable($('s-pay'),[['Cash',money(st.cash)],['QR',money(st.qr)]]);
-  var txt='Sales '+(S.day||today())+'\n'+ids.map(function(k){return st.names[k]+': '+st.u[k];}).join('\n')+'\nTotal: '+money(st.total)+'\nCash: '+money(st.cash)+'\nQR: '+money(st.qr)+'\nTransactions: '+S.sales.length;
+  var txt='Sales '+viewDay+'\n'+ids.map(function(k){return st.names[k]+': '+st.u[k];}).join('\n')+'\nTotal: '+money(st.total)+'\nCash: '+money(st.cash)+'\nQR: '+money(st.qr)+'\nTransactions: '+n;
   $('x-w').value=txt;
   $('wa').href='https://wa.me/?text='+encodeURIComponent(txt);
   $('copymsg').textContent='';
   renderSales();info();
 }
-$('day').addEventListener('change',function(){S.day=this.value||today();save();renderDay();});
+$('day').addEventListener('change',function(){viewDay=this.value||today();renderDay();});
 $('b-copy').addEventListener('click',function(){
   var ta=$('x-w'),ok=false;
   try{ta.focus();ta.select();ta.setSelectionRange(0,99999);ok=document.execCommand&&document.execCommand('copy');}catch(e){}
@@ -395,7 +402,7 @@ $('b-copy').addEventListener('click',function(){
 });
 $('b-close').addEventListener('click',function(){$('confirm').style.display='block';this.style.display='none';});
 $('b-no').addEventListener('click',function(){$('confirm').style.display='none';$('b-close').style.display='block';});
-$('b-yes').addEventListener('click',function(){S.sales=[];S.day=today();cart={};clearPhotos();save();$('confirm').style.display='none';$('b-close').style.display='block';renderDay();renderCart();});
+$('b-yes').addEventListener('click',function(){S.sales=[];S.day=today();viewDay=today();cart={};clearPhotos();save();$('confirm').style.display='none';$('b-close').style.display='block';renderDay();renderCart();});
 
 /* Menu */
 function renderMenu(){
@@ -483,9 +490,9 @@ function toBlob(u){var p=u.split(','),b=atob(p[1]),a=new Uint8Array(b.length);fo
 function enqueue(item){if(!ready())return;N.q.push(item);if(N.q.length>500)N.q.shift();nsave();flush();}
 function notifySale(s){
   var parts=[];for(var k in s.items)parts.push(s.items[k].q+' x '+s.items[k].n);
-  var tot=0;S.sales.forEach(function(x){tot+=x.total;});
+  var td=salesOn(dayOf(s.t)),tot=0;td.forEach(function(x){tot+=x.total;});
   var txt='💰 '+SHOP+' '+money(s.total)+' · '+(s.pay==='qr'?'QR':'Cash')+'\n'+parts.join('\n')+
-    '\n'+hhmm(s.t)+' · Today so far: '+money(tot)+' ('+S.sales.length+' sales)';
+    '\n'+hhmm(s.t)+' · Today so far: '+money(tot)+' ('+td.length+' sales)';
   enqueue({id:s.id,text:txt});
 }
 function flush(){
@@ -576,7 +583,7 @@ function tab(n){
   $('m-menu').style.display=n==='menu'?'block':'none';
   $('m-set').style.display=n==='set'?'block':'none';
   ['sell','today','menu','set'].forEach(function(k){$('t-'+k).className=k===n?'on':'';});
-  if(n==='today')renderDay();if(n==='menu')renderMenu();if(n==='sell')renderCart();if(n==='set')renderSet();
+  if(n==='today'){viewDay=today();renderDay();}if(n==='menu')renderMenu();if(n==='sell')renderCart();if(n==='set')renderSet();
 }
 /* Boss PIN for Today, Menu and Settings */
 var PKEY='pos_gerai_pin',unlocked=false,pinNext=null,pinStage='enter',pinFirst='',pinFails=0,pinWait=0;

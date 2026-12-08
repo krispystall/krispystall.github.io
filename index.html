@@ -3,25 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="KRISPY POS">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <title>KRISPY POS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#ffffff;--card:#ffffff;--ink:#000000;--mute:#3a3a3a;--brand:#c1121f;--ok:#157a32;--qr:#0b57c2;--line:#9a9a9a;color-scheme:light}
+:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#3a3a3a;--brand:#c1121f;--ok:#157a32;--qr:#0b57c2;--line:#9a9a9a;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.4 system-ui,sans-serif;padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.4 system-ui,sans-serif;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<style>
 header{position:sticky;top:0;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 12px 8px;z-index:5;border-bottom:1px solid var(--line)}
 .tabs{display:flex;gap:6px}
 .tabs button{flex:1;padding:10px 4px;border:2px solid #000;background:var(--card);color:var(--ink);border-radius:10px;font-size:15px;font-weight:600}
-.tabs button.on{background:#000;color:#fff;border-color:#000}
+.tabs button.on{background:#000;color:#fff}
 main{padding:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .prod{background:var(--card);border:2px solid #000;border-radius:14px;padding:14px 8px;min-height:104px;text-align:center;color:var(--ink);position:relative;font-size:16px}
@@ -30,7 +28,9 @@ main{padding:12px}
 .prod span{display:block;color:var(--brand);font-weight:800;font-size:20px;margin-top:4px}
 .prod i{position:absolute;top:6px;right:8px;background:var(--brand);color:#fff;border-radius:99px;min-width:26px;padding:1px 7px;font-style:normal;font-weight:700;font-size:14px}
 .prod:active{transform:scale(.97)}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:3px solid #000;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:3px solid #000;padding:8px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.sync{font-size:13px;margin-bottom:6px;color:var(--ok)}
+.sync.bad{color:#c92a2a}
 .sum{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
 .sum .lines{font-size:14px;color:var(--mute);flex:1;min-width:0}
 .sum .tot{font-size:26px;font-weight:800;white-space:nowrap}
@@ -41,19 +41,21 @@ main{padding:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .card h3{margin:0 0 8px;font-size:16px}
 table{width:100%;border-collapse:collapse}
-td,th{padding:6px 2px;text-align:left;border-bottom:1px solid var(--line)}
-td:last-child,th:last-child{text-align:right}
+td{padding:6px 2px;text-align:left;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right}
 .big{font-size:22px;font-weight:800}
-.btn{display:block;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--brand);color:#fff;font-size:15px;font-weight:700;margin-top:8px}
+.btn{display:block;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--brand);color:#fff;font-size:15px;font-weight:700;margin-top:8px;text-align:center;text-decoration:none}
 .btn.sec{background:var(--card);color:var(--ink)}
-.btn.red{background:#c92a2a}
-textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);font:13px monospace;resize:none}
+.btn:disabled{opacity:.5}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
-input[type=number],input[type=date],input[type=text]{padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:var(--bg);color:var(--ink);min-width:0}
+input[type=number],input[type=date],input[type=text],input[type=email],input[type=password]{padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:var(--bg);color:var(--ink);min-width:0}
 input[type=number]{width:92px}
 input[type=text]{flex:1}
+input.field{display:block;width:100%;margin:4px 0 10px}
+input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--brand)}
+label.lab{display:block;font-size:14px;margin-top:6px}
 .note{color:var(--mute);font-size:14px}
-.lnk{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px}
+.warn{color:#c92a2a}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
 .mbox{background:var(--card);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .mbox h3{margin:0 0 4px;font-size:18px}
@@ -61,70 +63,79 @@ input[type=text]{flex:1}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .sale{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .sale .info{flex:1;min-width:0;font-size:14px}
-.sale img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#0002}
+.sale img,.sale .nop{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#0001;flex:none}
+.sale .nop{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mute);text-align:center}
 .tag{display:inline-block;padding:1px 8px;border-radius:99px;color:#fff;font-size:12px;font-weight:700}
-input[type=password]{padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:var(--bg);color:var(--ink);min-width:0}
-input.field{display:block;width:100%;margin:4px 0 8px}
-input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--brand)}
-label.lab{display:block;font-size:14px;font-weight:600;margin-top:8px}
-.chat{display:block;width:100%;text-align:left;padding:10px;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:14px}
 .toast{position:fixed;left:50%;top:30%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:18px 26px;border-radius:16px;font-size:24px;font-weight:800;z-index:30;display:none;box-shadow:0 8px 30px #0005;white-space:nowrap}
-.warn{color:#c92a2a}
+.toast.bad{background:#c92a2a;font-size:18px;white-space:normal;max-width:90vw;text-align:center}
+#login{max-width:420px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 20px 20px}
+#login img{display:block;width:130px;height:130px;margin:0 auto 12px;border-radius:50%}
+.hide{display:none!important}
 </style>
-<header>
-  <div class="tabs">
-    <button id="t-sell" class="on">Sell</button>
-    <button id="t-today">Today</button>
-    <button id="t-menu">Menu</button>
-    <button id="t-set">Settings</button>
-  </div>
-</header>
+</head>
+<body>
 
-<main id="m-sell"><div class="grid" id="grid"></div></main>
+<!-- ===== Login ===== -->
+<div id="login" class="hide">
+  <img src="icon-192.png" alt="KRISPY">
+  <div class="card">
+    <h3>Log in</h3>
+    <label class="lab" for="l-email">Email</label>
+    <input type="email" id="l-email" class="field" autocomplete="username" inputmode="email">
+    <label class="lab" for="l-pass">Password</label>
+    <input type="password" id="l-pass" class="field" autocomplete="current-password">
+    <button class="btn" id="l-go">Log in</button>
+    <div class="note warn" id="l-err" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<!-- ===== App ===== -->
+<div id="app" class="hide">
+<header><div class="tabs" id="tabs"></div></header>
+
+<main id="m-sell"><div class="grid" id="grid"></div><div class="note" id="noprod"></div></main>
 
 <div class="bar" id="bar">
+  <div class="sync" id="sync"></div>
   <div class="sum"><div class="lines" id="lines">Tap an item to add</div><div class="tot" id="tot">RM 0.00</div></div>
   <div class="pay"><button id="b-clr">Clear</button><button id="b-cash">Cash</button><button id="b-qr">QR</button></div>
 </div>
 
-<main id="m-today" style="display:none">
+<main id="m-today" class="hide">
   <div class="card">
     <div class="row"><b>Date</b><input type="date" id="day"></div>
     <div class="big" id="s-total">RM 0.00</div>
     <div class="note" id="s-count"></div>
-    <div class="note warn" id="s-old"></div>
     <table id="s-units" style="margin-top:8px"></table>
     <table id="s-pay" style="margin-top:8px"></table>
+    <button class="btn sec" id="b-refresh">Refresh</button>
   </div>
   <div class="card">
-    <a class="btn" id="wa" href="#" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;background:#157a32;font-size:17px">Send to WhatsApp</a>
-    <textarea id="x-w" class="vh" readonly></textarea>
+    <a class="btn" id="wa" href="#" target="_blank" rel="noopener" style="background:#157a32;font-size:17px">Send to WhatsApp</a>
     <button class="btn" id="b-tg" style="background:#0b6fb4;font-size:17px">Send summary to Telegram</button>
-    <button class="lnk" id="b-copy">Copy text only</button>
-    <div class="note" id="copymsg" style="text-align:center"></div>
+    <div class="note" id="sendmsg" style="text-align:center;margin-top:6px"></div>
   </div>
   <div class="card">
     <h3>Sales and photos</h3>
+    <div class="note">Photos are kept for 60 days. Use Export below to keep a copy.</div>
     <div id="s-list"></div>
   </div>
   <div class="card">
-    <h3>Close the day</h3>
-    <div class="note">Deletes all sales and photos saved on this phone. Do this after you have sent the summary.</div>
-    <button class="btn red" id="b-close">Close day and start new</button>
-    <div id="confirm" style="display:none">
-      <div class="note" style="margin-top:8px">Are you sure? Today's sales will be deleted.</div>
-      <button class="btn red" id="b-yes">Yes, delete</button>
-      <button class="btn sec" id="b-no">Cancel</button>
-    </div>
+    <h3>Export</h3>
+    <div class="row"><span>From</span><input type="date" id="x-from"></div>
+    <div class="row"><span>To</span><input type="date" id="x-to"></div>
+    <button class="btn sec" id="b-csv">Download sales (Excel / CSV)</button>
+    <button class="btn sec" id="b-zip">Download photos (ZIP)</button>
+    <div class="note" id="x-msg" style="margin-top:6px"></div>
   </div>
-  <div class="note" id="saveinfo"></div>
 </main>
 
-<main id="m-menu" style="display:none">
+<main id="m-menu" class="hide">
   <div class="card">
     <h3>Menu and prices (RM)</h3>
-    <div class="note">Edit a name or price and it saves automatically. Past sales keep the name and price they were sold at.</div>
+    <div class="note">Changes save automatically and reach the stall phone within a minute. Past sales keep the name and price they were sold at.</div>
     <div id="plist"></div>
+    <div class="note" id="p-msg"></div>
   </div>
   <div class="card">
     <h3>Add new item</h3>
@@ -134,44 +145,28 @@ label.lab{display:block;font-size:14px;font-weight:600;margin-top:8px}
   </div>
 </main>
 
-<main id="m-set" style="display:none">
+<main id="m-set" class="hide">
   <div class="card">
-    <h3>Sound on this device</h3>
+    <h3>Sound on this phone</h3>
     <div class="row"><span>Play "cha-ching" when a sale is submitted</span><input type="checkbox" id="c-sound"></div>
     <button class="btn sec" id="c-testsound">Test sound</button>
     <div class="note" style="margin-top:6px">Keep the phone off silent mode and turn the volume up.</div>
   </div>
   <div class="card">
-    <h3>Notify the boss's phone (Telegram)</h3>
-    <div class="note">Every sale is sent to a Telegram chat with the amount, items and proof photo. Put the bot in a group to notify several phones. If the internet drops, messages wait and send when it comes back.</div>
-    <label class="lab" for="c-token">Bot token</label>
-    <input type="password" class="field" id="c-token" autocomplete="off" placeholder="123456789:ABC...">
-    <button class="btn sec" id="c-find">Find chat ID</button>
-    <div id="c-chats"></div>
-    <label class="lab" for="c-chat">Chat ID</label>
-    <input type="text" class="field" id="c-chat" autocomplete="off" inputmode="numeric" placeholder="e.g. -1001234567890">
-    <div class="row"><span>Send the proof photo with each sale</span><input type="checkbox" id="c-photo"></div>
-    <button class="btn" id="c-test" style="background:#0b6fb4">Send test notification</button>
-    <div class="note" id="c-msg" style="margin-top:6px"></div>
-    <div class="note" id="c-queue" style="margin-top:6px"></div>
+    <h3>Sending sales</h3>
+    <div class="note" id="c-sync"></div>
+    <button class="btn sec" id="c-syncnow">Send waiting sales now</button>
   </div>
   <div class="card">
-    <h3>Boss PIN</h3>
-    <div class="note">The PIN locks Today, Menu and Settings. They lock again when you go back to Sell.</div>
-    <button class="btn sec" id="c-pin">Change PIN</button>
+    <h3>Account</h3>
+    <div class="note" id="c-user"></div>
+    <button class="btn sec" id="c-logout">Log out</button>
+    <div class="note warn" id="c-logmsg"></div>
   </div>
 </main>
+</div>
 
 <div class="toast" id="toast"></div>
-
-<div class="modal" id="pinbox" style="align-items:center"><div class="mbox" style="border-radius:18px;text-align:center">
-  <h3 id="p-title">Enter PIN</h3>
-  <div class="note" id="p-sub"></div>
-  <input type="password" id="p-in" class="field" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" style="text-align:center;font-size:28px;letter-spacing:8px;margin-top:12px">
-  <div class="note warn" id="p-err"></div>
-  <button class="btn" id="p-ok">OK</button>
-  <button class="btn sec" id="p-cancel">Cancel</button>
-</div></div>
 
 <div class="modal" id="modal"><div class="mbox">
   <h3 id="m-title"></h3>
@@ -179,7 +174,7 @@ label.lab{display:block;font-size:14px;font-weight:600;margin-top:8px}
   <div class="note">A photo is required before you can submit.</div>
   <label class="btn" for="m-file" id="m-lbl">Take photo</label>
   <input type="file" id="m-file" accept="image/*" capture="environment" class="vh">
-  <img id="m-prev" alt="Proof photo" style="display:none">
+  <img id="m-prev" alt="Proof photo" class="hide">
   <div class="note" id="m-err"></div>
   <button class="btn" id="m-ok" disabled style="background:var(--ok)">Submit</button>
   <button class="btn sec" id="m-cancel">Cancel</button>
@@ -190,460 +185,430 @@ label.lab{display:block;font-size:14px;font-weight:600;margin-top:8px}
 </div></div>
 
 <script>
-(function(){
-var DEFAULTS=[
- {id:'ayam',name:'Ayam gunting',price:10},
- {id:'sosej',name:'Sosej jumbo cheese',price:5},
- {id:'tofu',name:'Tofu cheese set',price:5},
- {id:'corndog',name:'Mini corndog',price:4},
- {id:'addon',name:'Add-on cheese',price:1}
-];
-var KEY='pos_gerai_v1';
-var S=null,cart={},docRef=null,timer=null;
+/* =====================================================================
+   KRISPY POS v2 — one shared database (Supabase)
+   Paste your project's URL and anon (public) key below.
+   ===================================================================== */
+var SUPABASE_URL = 'https://rrrzzuwrrbeuwrbknxgj.supabase.co';
+var SUPABASE_ANON_KEY = 'sb_publishable_X0WIWBQAWyvL0Q32qH-XoA_kgRyVwNG';
 
-function $(id){return document.getElementById(id);}
-function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function money(n){return 'RM '+(Math.round(n*100)/100).toFixed(2);}
-function fresh(){return {products:DEFAULTS.map(function(p){return {id:p.id,name:p.name,price:p.price};}),sales:[],day:today()};}
-function valid(o){return o&&Array.isArray(o.sales)&&(Array.isArray(o.products)||o.prices);}
-function migrate(o){
-  if(!Array.isArray(o.products)){
-    o.products=DEFAULTS.map(function(p){return {id:p.id,name:p.name,price:(o.prices&&typeof o.prices[p.id]==='number')?o.prices[p.id]:p.price};});
-  }
-  delete o.prices;if(!o.day)o.day=today();return o;
-}
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(valid(o))return migrate(o);}}catch(e){}return null;}
-S=load()||fresh();
-try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { storageKey: 'krispy-auth', persistSession: true, autoRefreshToken: true }
+});
 
-function info(){
-  var el=$('saveinfo');if(!el)return;
-  el.textContent='Saved on this phone'+(docRef?' and backed up online to your account.':'. Online backup is not active.');
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function show(el, on){ (typeof el === 'string' ? $(el) : el).classList.toggle('hide', !on); }
+function money(n){ return 'RM ' + (Math.round(Number(n) * 100) / 100).toFixed(2); }
+function klDate(d){ return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(d || new Date()); }
+function hhmm(t){ return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(t)); }
+function uuid(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  var h = Array.from(b, function(x){ return x.toString(16).padStart(2, '0'); }).join('');
+  return h.slice(0,8) + '-' + h.slice(8,12) + '-' + h.slice(12,16) + '-' + h.slice(16,20) + '-' + h.slice(20);
 }
-function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
-  if(docRef){clearTimeout(timer);timer=setTimeout(function(){try{docRef.set({state:JSON.stringify(S)}).catch(function(){});}catch(e){}},800);}
-  info();
-}
-function prod(id){for(var i=0;i<S.products.length;i++)if(S.products[i].id===id)return S.products[i];return null;}
+function toBlob(u){ var p = u.split(','), b = atob(p[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: 'image/jpeg' }); }
+function toast(msg, bad){ var t = $('toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function(){ t.style.display = 'none'; }, bad ? 4000 : 1800); }
+function download(blob, name){ var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 
-/* Sell */
-function cartTotal(){var t=0;S.products.forEach(function(p){t+=(cart[p.id]||0)*p.price;});return t;}
-function cartEmpty(){return !S.products.some(function(p){return cart[p.id];});}
-function renderGrid(){
-  var g=$('grid');g.innerHTML='';
-  S.products.forEach(function(p){
-    var b=document.createElement('button');b.className='prod';
-    var n=document.createElement('b');n.textContent=p.name;
-    var pr=document.createElement('span');pr.textContent=money(p.price);
-    b.appendChild(n);b.appendChild(pr);
-    if(cart[p.id]){var q=document.createElement('i');q.textContent=cart[p.id];b.appendChild(q);}
-    b.addEventListener('click',function(){cart[p.id]=(cart[p.id]||0)+1;renderCart();});
+var ROLE = null, USER = null;
+
+/* ---------- menu (cached on the phone so selling works offline) ---------- */
+var products = [];
+try { products = JSON.parse(localStorage.getItem('krispy_products') || '[]'); } catch (e) {}
+var cart = {};
+
+async function loadProducts(){
+  var r = await sb.from('products').select('id,name,price,sort').order('sort').order('created_at');
+  if (r.error || !r.data) return;
+  products = r.data.map(function(p){ return { id: p.id, name: p.name, price: Number(p.price), sort: p.sort }; });
+  try { localStorage.setItem('krispy_products', JSON.stringify(products)); } catch (e) {}
+  if (!pending) renderCart();
+}
+
+/* ---------- Sell ---------- */
+function cartItems(){ return products.filter(function(p){ return cart[p.id]; }).map(function(p){ return { product_id: p.id, name: p.name, price: p.price, qty: cart[p.id] }; }); }
+function cartTotal(){ return cartItems().reduce(function(a, i){ return a + i.price * i.qty; }, 0); }
+function renderCart(){
+  var g = $('grid'); g.innerHTML = '';
+  products.forEach(function(p){
+    var b = document.createElement('button'); b.className = 'prod';
+    var n = document.createElement('b'); n.textContent = p.name;
+    var pr = document.createElement('span'); pr.textContent = money(p.price);
+    b.appendChild(n); b.appendChild(pr);
+    if (cart[p.id]) { var q = document.createElement('i'); q.textContent = cart[p.id]; b.appendChild(q); }
+    b.addEventListener('click', function(){ cart[p.id] = (cart[p.id] || 0) + 1; renderCart(); });
     g.appendChild(b);
   });
-}
-function renderCart(){
-  renderGrid();
-  var parts=[];S.products.forEach(function(p){if(cart[p.id])parts.push(cart[p.id]+' x '+p.name);});
-  $('lines').textContent=parts.length?parts.join(', '):'Tap an item to add';
-  $('tot').textContent=money(cartTotal());
-  var e=!parts.length;
-  $('b-cash').disabled=e;$('b-qr').disabled=e;$('b-clr').disabled=e;
+  $('noprod').textContent = products.length ? '' : 'Loading menu… (needs internet the first time)';
+  var items = cartItems();
+  $('lines').textContent = items.length ? items.map(function(i){ return i.qty + ' x ' + i.name; }).join(', ') : 'Tap an item to add';
+  $('tot').textContent = money(cartTotal());
+  var e = !items.length; $('b-cash').disabled = e; $('b-qr').disabled = e; $('b-clr').disabled = e;
 }
 
-/* Proof photos (IndexedDB, memory fallback) */
-var mem={},idbP=null;
-function idb(){
-  if(idbP)return idbP;
-  idbP=new Promise(function(res){
-    try{var r=indexedDB.open('pos_photos',1);
-      r.onupgradeneeded=function(){r.result.createObjectStore('p');};
-      r.onsuccess=function(){res(r.result);};r.onerror=function(){res(null);};
-    }catch(e){res(null);}
-  });return idbP;
-}
-function putPhoto(id,url){mem[id]=url;return idb().then(function(d){if(!d)return;try{d.transaction('p','readwrite').objectStore('p').put(url,id);}catch(e){}});}
-function getPhoto(id,cb){
-  if(mem[id]){cb(mem[id]);return;}
-  idb().then(function(d){
-    if(!d){cb(null);return;}
-    try{var q=d.transaction('p').objectStore('p').get(id);q.onsuccess=function(){cb(q.result||null);};q.onerror=function(){cb(null);};}catch(e){cb(null);}
-  });
-}
-function clearPhotos(){mem={};idb().then(function(d){if(!d)return;try{d.transaction('p','readwrite').objectStore('p').clear();}catch(e){}});}
-function shrink(file,cb){
-  var fr=new FileReader();
-  fr.onerror=function(){cb(null);};
-  fr.onload=function(){
-    var im=new Image();
-    im.onerror=function(){cb(null);};
-    im.onload=function(){
-      var m=720,k=Math.min(1,m/Math.max(im.width,im.height));
-      var c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-      cb(c.toDataURL('image/jpeg',0.6));
+/* ---------- proof photo ---------- */
+function shrink(file, cb){
+  var fr = new FileReader();
+  fr.onerror = function(){ cb(null); };
+  fr.onload = function(){
+    var im = new Image();
+    im.onerror = function(){ cb(null); };
+    im.onload = function(){
+      var m = 720, k = Math.min(1, m / Math.max(im.width, im.height));
+      var c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.6));
     };
-    im.src=fr.result;
+    im.src = fr.result;
   };
   fr.readAsDataURL(file);
 }
-
-var pending=null;
+var pending = null;
 function openPay(pay){
-  if(cartEmpty())return;
-  pending={pay:pay,img:null};
-  $('m-title').textContent=pay==='qr'?'QR payment: photo of the receipt':'Cash payment: photo of the cash in the customer’s hand';
-  $('m-total').textContent=money(cartTotal());
-  $('m-prev').style.display='none';$('m-err').textContent='';
-  $('m-lbl').textContent='Take photo';
-  $('m-ok').disabled=true;$('m-file').value='';
-  $('modal').style.display='flex';
+  if (!cartItems().length) return;
+  pending = { pay: pay, img: null };
+  $('m-title').textContent = pay === 'qr' ? 'QR payment: photo of the receipt' : 'Cash payment: photo of the cash in the customer’s hand';
+  $('m-total').textContent = money(cartTotal());
+  show('m-prev', false); $('m-err').textContent = ''; $('m-lbl').textContent = 'Take photo';
+  $('m-ok').disabled = true; $('m-file').value = '';
+  $('modal').style.display = 'flex';
 }
-$('m-file').addEventListener('change',function(){
-  var f=this.files&&this.files[0];if(!f||!pending)return;
-  $('m-err').textContent='Processing photo...';
-  shrink(f,function(url){
-    if(!url||!pending){$('m-err').textContent='Could not read the photo. Please try again.';return;}
-    pending.img=url;
-    var pv=$('m-prev');pv.src=url;pv.style.display='block';
-    $('m-err').textContent='';$('m-lbl').textContent='Retake photo';
-    $('m-ok').disabled=false;
+$('m-file').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if (!f || !pending) return;
+  $('m-err').textContent = 'Processing photo...';
+  shrink(f, function(url){
+    if (!url || !pending) { $('m-err').textContent = 'Could not read the photo. Please try again.'; return; }
+    pending.img = url; $('m-prev').src = url; show('m-prev', true);
+    $('m-err').textContent = ''; $('m-lbl').textContent = 'Retake photo'; $('m-ok').disabled = false;
   });
 });
-$('m-cancel').addEventListener('click',function(){pending=null;$('modal').style.display='none';});
-$('m-ok').addEventListener('click',function(){
-  if(!pending||!pending.img)return;
-  var pay=pending.pay,img=pending.img;pending=null;
-  $('modal').style.display='none';
-  sell(pay,img);
+$('m-cancel').addEventListener('click', function(){ pending = null; $('modal').style.display = 'none'; });
+$('m-ok').addEventListener('click', function(){
+  if (!pending || !pending.img) return;
+  var pay = pending.pay, img = pending.img; pending = null; $('modal').style.display = 'none';
+  sell(pay, img);
 });
-function sell(pay,img){
-  var items={},tot=0;
-  S.products.forEach(function(p){if(cart[p.id]){items[p.id]={q:cart[p.id],p:p.price,n:p.name};tot+=cart[p.id]*p.price;}});
-  if(!Object.keys(items).length)return;
-  var id='s'+Date.now();
-  putPhoto(id,img);
-  var sale={id:id,t:Date.now(),items:items,total:tot,pay:pay};
-  S.sales.push(sale);
-  cart={};save();renderCart();
-  chaChing();
-  toast('Paid '+money(tot)+' ✓');
-  notifySale(sale);
-}
-$('b-cash').addEventListener('click',function(){openPay('cash');});
-$('b-qr').addEventListener('click',function(){openPay('qr');});
-$('b-clr').addEventListener('click',function(){cart={};renderCart();});
-$('v-close').addEventListener('click',function(){$('viewer').style.display='none';});
+$('b-cash').addEventListener('click', function(){ openPay('cash'); });
+$('b-qr').addEventListener('click', function(){ openPay('qr'); });
+$('b-clr').addEventListener('click', function(){ cart = {}; renderCart(); });
+$('v-close').addEventListener('click', function(){ $('viewer').style.display = 'none'; });
 
-/* Today (sales are grouped by calendar date) */
-function dayOf(t){var d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function salesOn(day){return S.sales.filter(function(s){return dayOf(s.t)===day;});}
-var viewDay=today();
-var DEV=(function(){try{var v=localStorage.getItem('pos_gerai_dev');if(!v){v=Math.floor(Math.random()*65536).toString(16).toUpperCase();while(v.length<4)v='0'+v;localStorage.setItem('pos_gerai_dev',v);}return v;}catch(e){return '????';}})();
-function stats(){
-  var u={},names={},cash=0,qr=0,total=0;
-  S.products.forEach(function(p){u[p.id]=0;names[p.id]=p.name;});
-  salesOn(viewDay).forEach(function(s){
-    total+=s.total;if(s.pay==='qr')qr+=s.total;else cash+=s.total;
-    for(var k in s.items){if(!(k in u)){u[k]=0;names[k]=s.items[k].n||k;}u[k]+=s.items[k].q;}
-  });
-  return {u:u,names:names,cash:cash,qr:qr,total:total};
+async function sell(pay, img){
+  var items = cartItems(); if (!items.length) return;
+  var tot = cartTotal();
+  var sale = { id: uuid(), sold_at: new Date().toISOString(), pay: pay, items: items, img: img };
+  try { await qPut(sale); }
+  catch (e) { toast('Could not save this sale on the phone. Please submit again.', true); return; }
+  cart = {}; renderCart();
+  chaChing(); toast('Paid ' + money(tot) + ' ✓');
+  syncNow();
 }
-function fillTable(tbl,rows){
-  tbl.innerHTML='';
-  rows.forEach(function(r){
-    var tr=document.createElement('tr');
-    r.forEach(function(c){var td=document.createElement('td');td.textContent=c;tr.appendChild(td);});
-    tbl.appendChild(tr);
-  });
-}
-function renderSales(){
-  var el=$('s-list');el.innerHTML='';
-  var list=salesOn(viewDay);
-  if(!list.length){var n=document.createElement('div');n.className='note';n.textContent='No sales on this date.';el.appendChild(n);return;}
-  list.slice().reverse().forEach(function(s){
-    var r=document.createElement('div');r.className='sale';
-    var im=document.createElement('img');im.alt='';
-    var inf=document.createElement('div');inf.className='info';
-    var d=new Date(s.t);var hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-    var parts=[];for(var k in s.items){parts.push(s.items[k].q+' x '+(s.items[k].n||(prod(k)?prod(k).name:k)));}
-    var l1=document.createElement('div');l1.textContent=hm+'  '+money(s.total)+' ';
-    var tg=document.createElement('span');tg.className='tag';tg.style.background=s.pay==='qr'?'var(--qr)':'var(--ok)';tg.textContent=s.pay==='qr'?'QR':'Cash';
-    l1.appendChild(tg);
-    var l2=document.createElement('div');l2.className='note';l2.textContent=parts.join(', ');
-    inf.appendChild(l1);inf.appendChild(l2);
-    r.appendChild(im);r.appendChild(inf);el.appendChild(r);
-    if(s.id){getPhoto(s.id,function(u){if(u){im.src=u;im.style.cursor='pointer';im.addEventListener('click',function(){$('v-img').src=u;$('viewer').style.display='flex';});}else{im.style.visibility='hidden';}});}
-    else{im.style.visibility='hidden';}
-  });
-}
-function renderDay(){
-  var st=stats(),n=salesOn(viewDay).length,other=S.sales.length-n;
-  $('day').value=viewDay;
-  $('s-total').textContent='Sales '+money(st.total);
-  $('s-count').textContent=n+' transactions';
-  $('s-old').textContent=other?other+' sale(s) from other dates are also saved on this phone. Pick a date above to see them. Close day clears everything.':'';
-  var ids=Object.keys(st.u);
-  fillTable($('s-units'),ids.map(function(k){return [st.names[k],st.u[k]+' units'];}));
-  fillTable($('s-pay'),[['Cash',money(st.cash)],['QR',money(st.qr)]]);
-  var txt='Sales '+viewDay+'\n'+ids.map(function(k){return st.names[k]+': '+st.u[k];}).join('\n')+'\nTotal: '+money(st.total)+'\nCash: '+money(st.cash)+'\nQR: '+money(st.qr)+'\nTransactions: '+n;
-  $('x-w').value=txt;
-  $('wa').href='https://wa.me/?text='+encodeURIComponent(txt);
-  $('copymsg').textContent='';
-  renderSales();info();
-}
-$('day').addEventListener('change',function(){viewDay=this.value||today();renderDay();});
-$('b-copy').addEventListener('click',function(){
-  var ta=$('x-w'),ok=false;
-  try{ta.focus();ta.select();ta.setSelectionRange(0,99999);ok=document.execCommand&&document.execCommand('copy');}catch(e){}
-  if(ok){$('copymsg').textContent='Copied.';return;}
-  if(navigator.clipboard){navigator.clipboard.writeText(ta.value).then(function(){$('copymsg').textContent='Copied.';},function(){$('copymsg').textContent='Could not copy automatically.';});}
-  else{$('copymsg').textContent='Could not copy automatically.';}
-});
-$('b-close').addEventListener('click',function(){$('confirm').style.display='block';this.style.display='none';});
-$('b-no').addEventListener('click',function(){$('confirm').style.display='none';$('b-close').style.display='block';});
-$('b-yes').addEventListener('click',function(){S.sales=[];S.day=today();viewDay=today();cart={};clearPhotos();save();$('confirm').style.display='none';$('b-close').style.display='block';renderDay();renderCart();});
 
-/* Menu */
-function renderMenu(){
-  var el=$('plist');el.innerHTML='';
-  S.products.forEach(function(p){
-    var r=document.createElement('div');r.className='row';
-    var nm=document.createElement('input');nm.type='text';nm.value=p.name;
-    nm.addEventListener('change',function(){var v=nm.value.trim();if(!v){nm.value=p.name;return;}p.name=v;save();});
-    var pr=document.createElement('input');pr.type='number';pr.step='0.10';pr.min='0';pr.inputMode='decimal';pr.value=p.price;
-    pr.addEventListener('change',function(){var v=parseFloat(pr.value);if(isNaN(v)||v<0){pr.value=p.price;return;}p.price=v;save();});
-    r.appendChild(nm);r.appendChild(pr);el.appendChild(r);
+/* ---------- waiting-to-send queue (IndexedDB, survives app restarts) ---------- */
+var qdbP = null;
+function qdb(){
+  if (!qdbP) qdbP = new Promise(function(res, rej){
+    var r = indexedDB.open('krispy_queue', 1);
+    r.onupgradeneeded = function(){ r.result.createObjectStore('q', { keyPath: 'id' }); };
+    r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); };
   });
+  return qdbP;
 }
-$('n-add').addEventListener('click',function(){
-  var name=$('n-name').value.trim(),price=parseFloat($('n-price').value);
-  if(!name||isNaN(price)||price<0){$('n-msg').textContent='Enter an item name and a price.';return;}
-  S.products.push({id:'i'+Date.now(),name:name,price:price});
-  $('n-name').value='';$('n-price').value='';$('n-msg').textContent='Added: '+name;
-  save();renderMenu();
-});
+function qReq(mode, fn){ return qdb().then(function(d){ return new Promise(function(res, rej){ var s = d.transaction('q', mode).objectStore('q'); var r = fn(s); r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }); }
+function qPut(x){ return qReq('readwrite', function(s){ return s.put(x); }); }
+function qDel(id){ return qReq('readwrite', function(s){ return s.delete(id); }); }
+function qAll(){ return qReq('readonly', function(s){ return s.getAll(); }); }
 
-/* Cha-ching sound (made in the browser, no audio file) */
-var actx=null;
-function audio(){
-  try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
-    if(!actx)actx=new AC();if(actx.state==='suspended')actx.resume();return actx;}catch(e){return null;}
+var syncing = false, lastErr = '';
+async function syncNow(){
+  if (syncing || !USER) return;
+  syncing = true;
+  try {
+    var list = (await qAll()).sort(function(a, b){ return a.sold_at < b.sold_at ? -1 : 1; });
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      var path = s.img ? klDate(new Date(s.sold_at)) + '/' + s.id + '.jpg' : null;
+      if (path) {
+        var up = await sb.storage.from('proofs').upload(path, toBlob(s.img), { contentType: 'image/jpeg', upsert: false });
+        if (up.error && !/exist|duplicate/i.test(up.error.message || '')) throw up.error;
+      }
+      var r = await sb.rpc('record_sale', { p_id: s.id, p_sold_at: s.sold_at, p_pay: s.pay, p_items: s.items, p_photo_path: path });
+      if (r.error) throw r.error;
+      await qDel(s.id);
+    }
+    lastErr = '';
+  } catch (e) {
+    lastErr = (e && e.message) ? e.message : String(e);
+  }
+  syncing = false;
+  syncInfo();
 }
-document.addEventListener('pointerdown',function unlock(){audio();document.removeEventListener('pointerdown',unlock);});
+async function syncInfo(){
+  var n = 0; try { n = (await qAll()).length; } catch (e) {}
+  var el = $('sync'), txt, bad = n > 0;
+  if (!n) txt = '✓ All sales sent';
+  else txt = '⏳ ' + n + ' sale(s) waiting to send' + (navigator.onLine === false ? ' (no internet)' : '') + ' – they will send automatically';
+  el.textContent = txt; el.className = 'sync' + (bad ? ' bad' : '');
+  $('c-sync').textContent = txt + (lastErr && n ? '. Last problem: ' + lastErr : '');
+  $('c-sync').className = 'note' + (bad ? ' warn' : '');
+}
+window.addEventListener('online', syncNow);
+setInterval(syncNow, 15000);
+setInterval(function(){ if (USER) loadProducts(); }, 60000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && USER) { syncNow(); loadProducts(); if (current === 'today') renderDay(); } });
+$('c-syncnow').addEventListener('click', syncNow);
+
+/* ---------- cha-ching (made in the browser) ---------- */
+var actx = null;
+function audio(){ try { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; if (!actx) actx = new AC(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } }
+document.addEventListener('pointerdown', function unlock(){ audio(); document.removeEventListener('pointerdown', unlock); });
+function soundOn(){ return localStorage.getItem('krispy_sound') !== 'off'; }
 function chaChing(force){
-  if(N.cfg.sound||force){
-    var a=audio();
-    if(a)try{
-      var t0=a.currentTime+0.03,out=a.createGain();out.gain.value=0.8;out.connect(a.destination);
-      var len=Math.floor(a.sampleRate*0.12),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
-      for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
-      var ns=a.createBufferSource();ns.buffer=buf;
-      var bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3000;bp.Q.value=0.8;
-      var ng=a.createGain();ng.gain.value=0.6;ns.connect(bp);bp.connect(ng);ng.connect(out);ns.start(t0);
-      var th=a.createOscillator(),tg=a.createGain();
-      th.frequency.setValueAtTime(160,t0);th.frequency.exponentialRampToValueAtTime(60,t0+0.1);
-      tg.gain.setValueAtTime(0.5,t0);tg.gain.exponentialRampToValueAtTime(0.001,t0+0.12);
-      th.connect(tg);tg.connect(out);th.start(t0);th.stop(t0+0.15);
-      var bell=function(f,at,dur,vol){
+  if (soundOn() || force) {
+    var a = audio();
+    if (a) try {
+      var t0 = a.currentTime + 0.03, out = a.createGain(); out.gain.value = 0.8; out.connect(a.destination);
+      var len = Math.floor(a.sampleRate * 0.12), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      var ns = a.createBufferSource(); ns.buffer = buf;
+      var bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3000; bp.Q.value = 0.8;
+      var ng = a.createGain(); ng.gain.value = 0.6; ns.connect(bp); bp.connect(ng); ng.connect(out); ns.start(t0);
+      var th = a.createOscillator(), tg = a.createGain();
+      th.frequency.setValueAtTime(160, t0); th.frequency.exponentialRampToValueAtTime(60, t0 + 0.1);
+      tg.gain.setValueAtTime(0.5, t0); tg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
+      th.connect(tg); tg.connect(out); th.start(t0); th.stop(t0 + 0.15);
+      var bell = function(f, at, dur, vol){
         [[1,1],[2.76,0.45],[5.4,0.2],[8.9,0.08]].forEach(function(pp){
-          var o=a.createOscillator(),g=a.createGain(),dd=pp[0]>2?dur/2:dur;
-          o.type='sine';o.frequency.value=f*pp[0];
-          g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol*pp[1],at+0.005);
-          g.gain.exponentialRampToValueAtTime(0.0001,at+dd);
-          o.connect(g);g.connect(out);o.start(at);o.stop(at+dd+0.05);
+          var o = a.createOscillator(), g = a.createGain(), dd = pp[0] > 2 ? dur / 2 : dur;
+          o.type = 'sine'; o.frequency.value = f * pp[0];
+          g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol * pp[1], at + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, at + dd);
+          o.connect(g); g.connect(out); o.start(at); o.stop(at + dd + 0.05);
         });
       };
-      bell(2093,t0+0.10,0.9,0.25);
-      bell(2637,t0+0.24,1.3,0.25);
-    }catch(e){}
+      bell(2093, t0 + 0.10, 0.9, 0.25); bell(2637, t0 + 0.24, 1.3, 0.25);
+    } catch (e) {}
   }
-  try{if(navigator.vibrate)navigator.vibrate([60,40,120]);}catch(e){}
+  try { if (navigator.vibrate) navigator.vibrate([60, 40, 120]); } catch (e) {}
 }
-function toast(msg){var t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},1800);}
 
-/* Telegram notifications (settings stay on this device only) */
-var SHOP='KRISPY';
-var NKEY='pos_gerai_notify';
-var N=(function(){
-  try{var o=JSON.parse(localStorage.getItem(NKEY)||'null');if(o&&o.cfg&&Array.isArray(o.q))return o;}catch(e){}
-  return {cfg:{sound:true,token:'',chat:'',photo:true},q:[]};
-})();
-var sending=false,noCors=false,lastErr='';
-function nsave(){try{localStorage.setItem(NKEY,JSON.stringify(N));}catch(e){}qinfo();}
-function ready(){return !!(N.cfg.token&&N.cfg.chat);}
-function hhmm(t){var d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
-function tgUrl(m){return 'https://api.telegram.org/bot'+N.cfg.token.trim()+'/'+m;}
-/* Sends as a simple request (no preflight). Resolves {ok,desc,code}; rejects only when offline. */
-function tgSend(method,fd){
-  var opt={method:'POST',body:fd};
-  var blind=function(){opt.mode='no-cors';return fetch(tgUrl(method),opt).then(function(){return {ok:true,unsure:true};});};
-  if(noCors)return blind();
-  return fetch(tgUrl(method),opt).then(function(r){
-    return r.json().then(function(j){return {ok:!!j.ok,desc:j.description,code:j.error_code};},function(){return {ok:r.ok};});
-  },function(err){
-    if(navigator.onLine===false)throw err;
-    noCors=true;return blind();
+/* ---------- Today (boss) ---------- */
+var viewDay = klDate(), daySales = [], summaryText = '';
+async function renderDay(){
+  $('day').value = viewDay;
+  var r = await sb.from('sales').select('id,sold_at,pay,total,photo_path,sale_items(name,qty)').eq('business_date', viewDay).order('sold_at');
+  if (r.error) { $('s-count').textContent = 'Could not load sales: ' + r.error.message; return; }
+  daySales = r.data || [];
+  var units = {}, order = [], cash = 0, qr = 0, total = 0;
+  products.forEach(function(p){ if (!(p.name in units)) { units[p.name] = 0; order.push(p.name); } });
+  daySales.forEach(function(s){
+    var t = Number(s.total); total += t; if (s.pay === 'qr') qr += t; else cash += t;
+    (s.sale_items || []).forEach(function(i){ if (!(i.name in units)) { units[i.name] = 0; order.push(i.name); } units[i.name] += i.qty; });
+  });
+  $('s-total').textContent = 'Sales ' + money(total);
+  $('s-count').textContent = daySales.length + ' transactions';
+  fillTable($('s-units'), order.map(function(k){ return [k, units[k] + ' units']; }));
+  fillTable($('s-pay'), [['Cash', money(cash)], ['QR', money(qr)]]);
+  summaryText = 'Sales ' + viewDay + '\n' + order.map(function(k){ return k + ': ' + units[k]; }).join('\n') +
+    '\nTotal: ' + money(total) + '\nCash: ' + money(cash) + '\nQR: ' + money(qr) + '\nTransactions: ' + daySales.length;
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(summaryText);
+  renderSales();
+}
+function fillTable(tbl, rows){
+  tbl.innerHTML = '';
+  rows.forEach(function(r){ var tr = document.createElement('tr'); r.forEach(function(c){ var td = document.createElement('td'); td.textContent = c; tr.appendChild(td); }); tbl.appendChild(tr); });
+}
+async function renderSales(){
+  var el = $('s-list'); el.innerHTML = '';
+  if (!daySales.length) { var n = document.createElement('div'); n.className = 'note'; n.textContent = 'No sales on this date.'; el.appendChild(n); return; }
+  var paths = daySales.filter(function(s){ return s.photo_path; }).map(function(s){ return s.photo_path; });
+  var urls = {};
+  if (paths.length) {
+    var r = await sb.storage.from('proofs').createSignedUrls(paths, 3600);
+    (r.data || []).forEach(function(x){ if (x.signedUrl) urls[x.path] = x.signedUrl; });
+  }
+  daySales.slice().reverse().forEach(function(s){
+    var row = document.createElement('div'); row.className = 'sale';
+    var u = s.photo_path && urls[s.photo_path];
+    var pic;
+    if (u) { pic = document.createElement('img'); pic.src = u; pic.alt = ''; pic.style.cursor = 'pointer'; pic.addEventListener('click', function(){ $('v-img').src = u; $('viewer').style.display = 'flex'; }); }
+    else { pic = document.createElement('div'); pic.className = 'nop'; pic.textContent = s.photo_path ? 'photo removed' : 'no photo'; }
+    var inf = document.createElement('div'); inf.className = 'info';
+    var l1 = document.createElement('div'); l1.textContent = hhmm(s.sold_at) + '  ' + money(s.total) + ' ';
+    var tg = document.createElement('span'); tg.className = 'tag'; tg.style.background = s.pay === 'qr' ? 'var(--qr)' : 'var(--ok)'; tg.textContent = s.pay === 'qr' ? 'QR' : 'Cash';
+    l1.appendChild(tg);
+    var l2 = document.createElement('div'); l2.className = 'note'; l2.textContent = (s.sale_items || []).map(function(i){ return i.qty + ' x ' + i.name; }).join(', ');
+    inf.appendChild(l1); inf.appendChild(l2);
+    row.appendChild(pic); row.appendChild(inf); el.appendChild(row);
   });
 }
-function toBlob(u){var p=u.split(','),b=atob(p[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/jpeg'});}
-function enqueue(item){if(!ready())return;N.q.push(item);if(N.q.length>500)N.q.shift();nsave();flush();}
-function notifySale(s){
-  var parts=[];for(var k in s.items)parts.push(s.items[k].q+' x '+s.items[k].n);
-  var td=salesOn(dayOf(s.t)),tot=0;td.forEach(function(x){tot+=x.total;});
-  var txt='💰 '+SHOP+' '+money(s.total)+' · '+(s.pay==='qr'?'QR':'Cash')+'\n'+parts.join('\n')+
-    '\n'+hhmm(s.t)+' · Today so far: '+money(tot)+' ('+td.length+' sales)';
-  enqueue({id:s.id,text:txt});
-}
-function flush(){
-  if(sending||!N.q.length||!ready()||navigator.onLine===false)return;
-  sending=true;
-  var it=N.q[0];
-  var go=function(img){
-    var fd=new FormData(),method='sendMessage';
-    fd.append('chat_id',N.cfg.chat.trim());
-    if(img){method='sendPhoto';fd.append('photo',toBlob(img),'proof.jpg');fd.append('caption',it.text);}
-    else fd.append('text',it.text);
-    tgSend(method,fd).then(function(r){
-      sending=false;
-      if(r.ok){N.q.shift();lastErr='';nsave();flush();return;}
-      if(method==='sendPhoto'&&r.code===400&&!/chat/i.test(r.desc||'')){it.nophoto=true;nsave();flush();return;}
-      lastErr=r.desc||'Telegram did not accept the message.';qinfo();
-      if(r.code===429)setTimeout(flush,5000);
-    },function(){sending=false;lastErr='No internet. Will send when back online.';qinfo();});
-  };
-  if(it.id&&N.cfg.photo&&!it.nophoto)getPhoto(it.id,go);else go(null);
-}
-function qinfo(){
-  var el=$('c-queue');if(!el)return;
-  if(!ready()){el.textContent='Not set up yet: sales are not being sent.';el.className='note warn';return;}
-  if(!N.q.length){el.textContent='All notifications sent.';el.className='note';return;}
-  el.textContent=N.q.length+' notification(s) waiting to send.'+(lastErr?' Last problem: '+lastErr:'');
-  el.className='note warn';
-}
-window.addEventListener('online',flush);
-setInterval(flush,20000);
-
-function renderSet(){
-  $('c-sound').checked=!!N.cfg.sound;$('c-photo').checked=!!N.cfg.photo;
-  $('c-token').value=N.cfg.token||'';$('c-chat').value=N.cfg.chat||'';
-  $('c-msg').textContent='';qinfo();
-}
-$('c-sound').addEventListener('change',function(){N.cfg.sound=this.checked;nsave();});
-$('c-photo').addEventListener('change',function(){N.cfg.photo=this.checked;nsave();});
-$('c-token').addEventListener('change',function(){N.cfg.token=this.value.trim();noCors=false;nsave();flush();});
-$('c-chat').addEventListener('change',function(){N.cfg.chat=this.value.trim();nsave();flush();});
-$('c-testsound').addEventListener('click',function(){chaChing(true);});
-$('c-find').addEventListener('click',function(){
-  N.cfg.token=$('c-token').value.trim();nsave();
-  var box=$('c-chats'),msg=$('c-msg');box.innerHTML='';
-  if(!N.cfg.token){msg.textContent='Paste the bot token first.';return;}
-  msg.textContent='Looking...';
-  fetch(tgUrl('getUpdates')).then(function(r){return r.json();}).then(function(j){
-    if(!j.ok){msg.textContent='Telegram says: '+(j.description||'error')+'. Check the token.';return;}
-    var seen={},list=[];
-    (j.result||[]).forEach(function(u){
-      var m=u.message||u.edited_message||u.channel_post||u.my_chat_member||{};var c=m.chat;
-      if(c&&!seen[c.id]){seen[c.id]=1;list.push(c);}
-    });
-    if(!list.length){msg.textContent='No chats found yet. Send a message to the bot (or add it to the group and send /start there), then tap again.';return;}
-    msg.textContent='Tap the chat to use:';
-    list.forEach(function(c){
-      var b=document.createElement('button');b.className='chat';
-      b.textContent=(c.title||[c.first_name,c.last_name].filter(Boolean).join(' ')||c.username||'Chat')+'  ('+c.type+')  '+c.id;
-      b.addEventListener('click',function(){N.cfg.chat=String(c.id);$('c-chat').value=N.cfg.chat;nsave();box.innerHTML='';msg.textContent='Chat selected. Now send a test notification.';flush();});
-      box.appendChild(b);
-    });
-  }).catch(function(){msg.textContent='Could not reach Telegram. Check the internet connection.';});
+$('day').addEventListener('change', function(){ viewDay = this.value || klDate(); renderDay(); });
+$('b-refresh').addEventListener('click', renderDay);
+$('b-tg').addEventListener('click', async function(){
+  $('sendmsg').textContent = 'Sending...';
+  var r = await sb.functions.invoke('notify', { body: { action: 'summary', text: '📊 KRISPY – ' + summaryText } });
+  $('sendmsg').textContent = r.error ? 'Could not send: ' + r.error.message : 'Summary sent to Telegram.';
 });
-$('c-test').addEventListener('click',function(){
-  N.cfg.token=$('c-token').value.trim();N.cfg.chat=$('c-chat').value.trim();nsave();
-  var msg=$('c-msg');
-  if(!ready()){msg.textContent='Enter the bot token and chat ID first.';return;}
-  msg.textContent='Sending...';
-  var fd=new FormData();fd.append('chat_id',N.cfg.chat);
-  fd.append('text','✅ '+SHOP+' POS is connected. You will get a message for every sale.');
-  tgSend('sendMessage',fd).then(function(r){
-    if(r.ok)msg.textContent=r.unsure?'Sent. Check Telegram to confirm it arrived.':'Sent! Check Telegram.';
-    else msg.textContent='Telegram says: '+(r.desc||'error')+'. Check the token and chat ID.';
-    flush();
-  },function(){msg.textContent='No internet connection.';});
-});
-$('b-tg').addEventListener('click',function(){
-  if(!ready()){$('copymsg').textContent='Set up Telegram in Settings first.';return;}
-  enqueue({text:'📊 '+SHOP+' – '+$('x-w').value});
-  $('copymsg').textContent='Summary sent to Telegram.';
-});
+setInterval(function(){ if (current === 'today' && !document.hidden) renderDay(); }, 30000);
 
-/* Tabs */
-function tab(n){
-  $('m-sell').style.display=n==='sell'?'block':'none';
-  $('bar').style.display=n==='sell'?'block':'none';
-  $('m-today').style.display=n==='today'?'block':'none';
-  $('m-menu').style.display=n==='menu'?'block':'none';
-  $('m-set').style.display=n==='set'?'block':'none';
-  ['sell','today','menu','set'].forEach(function(k){$('t-'+k).className=k===n?'on':'';});
-  if(n==='today'){viewDay=today();renderDay();}if(n==='menu')renderMenu();if(n==='sell')renderCart();if(n==='set')renderSet();
+/* ---------- Export (boss) ---------- */
+async function salesBetween(from, to){
+  var r = await sb.from('sales').select('id,sold_at,business_date,pay,total,photo_path,sale_items(name,qty,price)')
+    .gte('business_date', from).lte('business_date', to).order('sold_at').limit(10000);
+  if (r.error) throw r.error;
+  return r.data || [];
 }
-/* Boss PIN for Today, Menu and Settings */
-var PKEY='pos_gerai_pin',unlocked=false,pinNext=null,pinStage='enter',pinFirst='',pinFails=0,pinWait=0;
-function ph(s){var x=5381,t='krispy:'+s;for(var i=0;i<t.length;i++)x=(((x<<5)+x)^t.charCodeAt(i))>>>0;return 'h'+x.toString(36);}
-function pinStored(){try{return localStorage.getItem(PKEY);}catch(e){return null;}}
-function showPin(err){
-  var t={enter:['Enter PIN','For the boss only.'],'new':['Set a new PIN','Choose 4 to 6 digits and write it down somewhere safe.'],confirm:['Confirm PIN','Enter the same PIN again.']}[pinStage];
-  $('p-title').textContent=t[0];$('p-sub').textContent=t[1];$('p-err').textContent=err||'';
-  $('p-in').value='';$('pinbox').style.display='flex';setTimeout(function(){$('p-in').focus();},50);
+function exportRange(){
+  var f = $('x-from').value, t = $('x-to').value;
+  if (!f || !t || f > t) { $('x-msg').textContent = 'Choose a From date that is on or before the To date.'; return null; }
+  return [f, t];
 }
-function askPin(next){
-  if(unlocked){next();return;}
-  pinNext=next;pinStage=pinStored()?'enter':'new';showPin();
-}
-function pinDone(){unlocked=true;$('pinbox').style.display='none';var n=pinNext;pinNext=null;if(n)n();}
-$('p-ok').addEventListener('click',function(){
-  var v=$('p-in').value.trim();
-  if(pinStage==='enter'){
-    if(Date.now()<pinWait){$('p-err').textContent='Too many tries. Wait 30 seconds.';return;}
-    if(ph(v)===pinStored()){pinFails=0;pinDone();return;}
-    pinFails++;if(pinFails>=5){pinFails=0;pinWait=Date.now()+30000;}
-    $('p-in').value='';$('p-err').textContent='Wrong PIN.';return;
-  }
-  if(!/^\d{4,6}$/.test(v)){$('p-err').textContent='Use 4 to 6 digits.';return;}
-  if(pinStage==='new'){pinFirst=v;pinStage='confirm';showPin();return;}
-  if(v!==pinFirst){pinStage='new';showPin('The PINs did not match. Try again.');return;}
-  try{localStorage.setItem(PKEY,ph(v));}catch(e){}
-  toast('PIN saved');pinDone();
-});
-$('p-in').addEventListener('keydown',function(e){if(e.key==='Enter')$('p-ok').click();});
-$('p-cancel').addEventListener('click',function(){pinNext=null;$('pinbox').style.display='none';});
-$('c-pin').addEventListener('click',function(){pinNext=null;pinStage='new';showPin();});
-
-$('t-sell').addEventListener('click',function(){unlocked=false;tab('sell');});
-$('t-today').addEventListener('click',function(){askPin(function(){tab('today');});});
-$('t-menu').addEventListener('click',function(){askPin(function(){tab('menu');});});
-$('t-set').addEventListener('click',function(){askPin(function(){tab('set');});});
-
-renderCart();
-flush();
-
-/* Online backup (only inside Claude, when available) */
-try{
-  if(window.claude&&claude.use){
-    Promise.all([claude.use('db'),claude.use('user')]).then(function(a){
-      var d=a[0],u=a[1];if(!d||!u)return;
-      return Promise.resolve(u.id()).then(function(id){
-        if(!id)return;
-        docRef=d.collection('data/users/'+id).doc('pos');
-        return docRef.get().then(function(snap){
-          var data=snap&&(typeof snap.data==='function'?snap.data():snap);
-          if(!load()&&data&&data.state){try{var o=JSON.parse(data.state);if(valid(o)){S=migrate(o);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}renderCart();}}catch(e){}}
-          else if(S.sales.length){save();}
-          info();
-        });
+$('b-csv').addEventListener('click', async function(){
+  var rg = exportRange(); if (!rg) return;
+  $('x-msg').textContent = 'Preparing...';
+  try {
+    var rows = [['Date', 'Time', 'Sale', 'Payment', 'Item', 'Qty', 'Price', 'Line total', 'Sale total']];
+    (await salesBetween(rg[0], rg[1])).forEach(function(s){
+      (s.sale_items || []).forEach(function(i){
+        rows.push([s.business_date, hhmm(s.sold_at), s.id.slice(0, 8), s.pay === 'qr' ? 'QR' : 'Cash', i.name, i.qty, Number(i.price).toFixed(2), (i.qty * Number(i.price)).toFixed(2), Number(s.total).toFixed(2)]);
       });
-    }).catch(function(){});
-  }
-}catch(e){}
+    });
+    var csv = rows.map(function(r){ return r.map(function(c){ c = String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
+    download(new Blob(['﻿' + csv], { type: 'text/csv' }), 'KRISPY sales ' + rg[0] + ' to ' + rg[1] + '.csv');
+    $('x-msg').textContent = 'Downloaded ' + (rows.length - 1) + ' item lines.';
+  } catch (e) { $('x-msg').textContent = 'Could not export: ' + (e.message || e); }
+});
+function loadZip(){
+  if (window.JSZip) return Promise.resolve();
+  return new Promise(function(res, rej){ var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+}
+$('b-zip').addEventListener('click', async function(){
+  var rg = exportRange(); if (!rg) return;
+  if ((new Date(rg[1]) - new Date(rg[0])) / 864e5 > 31) { $('x-msg').textContent = 'For photos, choose up to 31 days at a time.'; return; }
+  var btn = this; btn.disabled = true; $('x-msg').textContent = 'Preparing...';
+  try {
+    await loadZip();
+    var list = (await salesBetween(rg[0], rg[1])).filter(function(s){ return s.photo_path; });
+    if (!list.length) { $('x-msg').textContent = 'No photos in these dates.'; btn.disabled = false; return; }
+    var zip = new JSZip(), done = 0, missing = 0;
+    for (var i = 0; i < list.length; i += 100) {
+      var chunk = list.slice(i, i + 100);
+      var r = await sb.storage.from('proofs').createSignedUrls(chunk.map(function(s){ return s.photo_path; }), 600);
+      var urls = {}; (r.data || []).forEach(function(x){ if (x.signedUrl) urls[x.path] = x.signedUrl; });
+      for (var j = 0; j < chunk.length; j++) {
+        var s = chunk[j], u = urls[s.photo_path];
+        if (!u) { missing++; continue; }
+        try {
+          var res = await fetch(u); if (!res.ok) { missing++; continue; }
+          var name = s.business_date + '/' + hhmm(s.sold_at).replace(':', '') + ' ' + (s.pay === 'qr' ? 'QR' : 'Cash') + ' RM' + Number(s.total).toFixed(2) + ' ' + s.id.slice(0, 8) + '.jpg';
+          zip.file(name, await res.blob());
+        } catch (e) { missing++; }
+        done++; $('x-msg').textContent = 'Downloading photos ' + done + ' / ' + list.length + '...';
+      }
+    }
+    $('x-msg').textContent = 'Making ZIP...';
+    download(await zip.generateAsync({ type: 'blob' }), 'KRISPY photos ' + rg[0] + ' to ' + rg[1] + '.zip');
+    $('x-msg').textContent = 'Downloaded ' + done + ' photos.' + (missing ? ' ' + missing + ' were already removed (older than 60 days).' : '');
+  } catch (e) { $('x-msg').textContent = 'Could not export: ' + (e.message || e); }
+  btn.disabled = false;
+});
+
+/* ---------- Menu (boss) ---------- */
+function renderMenu(){
+  var el = $('plist'); el.innerHTML = ''; $('p-msg').textContent = '';
+  products.forEach(function(p){
+    var r = document.createElement('div'); r.className = 'row';
+    var nm = document.createElement('input'); nm.type = 'text'; nm.value = p.name;
+    var pr = document.createElement('input'); pr.type = 'number'; pr.step = '0.10'; pr.min = '0'; pr.inputMode = 'decimal'; pr.value = p.price;
+    nm.addEventListener('change', function(){ var v = nm.value.trim(); if (!v) { nm.value = p.name; return; } saveProduct(p, { name: v }, function(){ nm.value = p.name; }); });
+    pr.addEventListener('change', function(){ var v = parseFloat(pr.value); if (isNaN(v) || v < 0) { pr.value = p.price; return; } saveProduct(p, { price: v }, function(){ pr.value = p.price; }); });
+    r.appendChild(nm); r.appendChild(pr); el.appendChild(r);
+  });
+}
+async function saveProduct(p, change, undo){
+  var r = await sb.from('products').update(change).eq('id', p.id);
+  if (r.error) { $('p-msg').textContent = 'Not saved: ' + r.error.message; undo(); return; }
+  Object.assign(p, change); try { localStorage.setItem('krispy_products', JSON.stringify(products)); } catch (e) {}
+  $('p-msg').textContent = 'Saved.';
+}
+$('n-add').addEventListener('click', async function(){
+  var name = $('n-name').value.trim(), price = parseFloat($('n-price').value);
+  if (!name || isNaN(price) || price < 0) { $('n-msg').textContent = 'Enter an item name and a price.'; return; }
+  var sort = products.reduce(function(a, p){ return Math.max(a, p.sort || 0); }, 0) + 1;
+  var r = await sb.from('products').insert({ name: name, price: price, sort: sort });
+  if (r.error) { $('n-msg').textContent = 'Not added: ' + r.error.message; return; }
+  $('n-name').value = ''; $('n-price').value = ''; $('n-msg').textContent = 'Added: ' + name;
+  await loadProducts(); renderMenu();
+});
+
+/* ---------- Settings ---------- */
+function renderSet(){
+  $('c-sound').checked = soundOn();
+  $('c-user').textContent = 'Logged in as ' + (USER ? USER.email : '') + ' (' + (ROLE === 'owner' ? 'Boss' : 'Staff') + ')';
+  $('c-logmsg').textContent = '';
+  syncInfo();
+}
+$('c-sound').addEventListener('change', function(){ localStorage.setItem('krispy_sound', this.checked ? 'on' : 'off'); });
+$('c-testsound').addEventListener('click', function(){ chaChing(true); });
+$('c-logout').addEventListener('click', async function(){
+  var n = 0; try { n = (await qAll()).length; } catch (e) {}
+  if (n) { $('c-logmsg').textContent = n + ' sale(s) have not been sent yet. Connect to the internet and wait until they are sent before logging out.'; return; }
+  await sb.auth.signOut();
+});
+
+/* ---------- Tabs ---------- */
+var current = 'sell';
+function buildTabs(){
+  var t = $('tabs'); t.innerHTML = '';
+  var list = ROLE === 'owner' ? [['sell','Sell'],['today','Today'],['menu','Menu'],['set','Settings']] : [['sell','Sell'],['set','Settings']];
+  list.forEach(function(x){ var b = document.createElement('button'); b.id = 't-' + x[0]; b.textContent = x[1]; b.addEventListener('click', function(){ tab(x[0]); }); t.appendChild(b); });
+}
+function tab(n){
+  current = n;
+  ['sell','today','menu','set'].forEach(function(k){ show('m-' + k, k === n); var b = $('t-' + k); if (b) b.className = k === n ? 'on' : ''; });
+  show('bar', n === 'sell');
+  if (n === 'today') { viewDay = klDate(); renderDay(); }
+  if (n === 'menu') renderMenu();
+  if (n === 'set') renderSet();
+  if (n === 'sell') renderCart();
+}
+
+/* ---------- Login ---------- */
+function showLogin(msg){ USER = null; ROLE = null; show('app', false); show('login', true); $('l-err').textContent = msg || ''; }
+$('l-go').addEventListener('click', async function(){
+  var email = $('l-email').value.trim(), pass = $('l-pass').value;
+  if (!email || !pass) { $('l-err').textContent = 'Enter the email and password.'; return; }
+  $('l-err').textContent = 'Logging in...';
+  var r = await sb.auth.signInWithPassword({ email: email, password: pass });
+  if (r.error) { $('l-err').textContent = /fetch|network/i.test(r.error.message) ? 'No internet. Logging in needs internet.' : 'Wrong email or password.'; return; }
+  $('l-pass').value = '';
+  afterLogin(r.data.user);
+});
+$('l-pass').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('l-go').click(); });
+
+async function afterLogin(user){
+  USER = user;
+  var role = localStorage.getItem('krispy_role_' + user.id);
+  var r = await sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  if (r.data) { role = r.data.role; localStorage.setItem('krispy_role_' + user.id, role); }
+  else if (!r.error) role = null;
+  if (!role) { await sb.auth.signOut(); showLogin('This account has not been given access to KRISPY POS.'); return; }
+  ROLE = role;
+  show('login', false); show('app', true);
+  buildTabs(); tab('sell');
+  loadProducts(); syncNow();
+}
+sb.auth.onAuthStateChange(function(event){ if (event === 'SIGNED_OUT') showLogin(); });
+
+(async function start(){
+  renderCart();
+  var s = await sb.auth.getSession();
+  if (s.data && s.data.session) afterLogin(s.data.session.user); else showLogin();
 })();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
 </html>

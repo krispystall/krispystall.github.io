@@ -71,6 +71,7 @@ label.lab{display:block;font-size:14px;margin-top:6px}
 #login{max-width:420px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 20px 20px}
 #login img{display:block;width:130px;height:130px;margin:0 auto 12px;border-radius:50%}
 .hide{display:none!important}
+.mini{flex:none;padding:10px 12px;border:2px solid #000;border-radius:8px;background:#fff;color:#000;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -215,14 +216,17 @@ function download(blob, name){ var a = document.createElement('a'); a.href = URL
 var ROLE = null, USER = null;
 
 /* ---------- menu (cached on the phone so selling works offline) ---------- */
-var products = [];
+var products = [];      // items shown on the Sell screen (not hidden)
+var allProducts = [];   // every item, including hidden ones (Menu tab)
 try { products = JSON.parse(localStorage.getItem('krispy_products') || '[]'); } catch (e) {}
 var cart = {};
 
 async function loadProducts(){
-  var r = await sb.from('products').select('id,name,price,sort').order('sort').order('created_at');
+  var r = await sb.from('products').select('id,name,price,sort,active').order('sort').order('created_at');
   if (r.error || !r.data) return;
-  products = r.data.map(function(p){ return { id: p.id, name: p.name, price: Number(p.price), sort: p.sort }; });
+  allProducts = r.data.map(function(p){ return { id: p.id, name: p.name, price: Number(p.price), sort: p.sort, active: p.active !== false }; });
+  products = allProducts.filter(function(p){ return p.active; });
+  Object.keys(cart).forEach(function(id){ if (!products.some(function(p){ return p.id === id; })) delete cart[id]; });
   try { localStorage.setItem('krispy_products', JSON.stringify(products)); } catch (e) {}
   if (!pending) renderCart();
 }
@@ -517,15 +521,30 @@ $('b-zip').addEventListener('click', async function(){
 
 /* ---------- Menu (boss) ---------- */
 function renderMenu(){
-  var el = $('plist'); el.innerHTML = ''; $('p-msg').textContent = '';
-  products.forEach(function(p){
+  var el = $('plist'), msg = $('p-msg').textContent; el.innerHTML = ''; $('p-msg').textContent = msg;
+  var shown = allProducts.filter(function(p){ return p.active; });
+  var hidden = allProducts.filter(function(p){ return !p.active; });
+  shown.forEach(function(p){
     var r = document.createElement('div'); r.className = 'row';
     var nm = document.createElement('input'); nm.type = 'text'; nm.value = p.name;
     var pr = document.createElement('input'); pr.type = 'number'; pr.step = '0.10'; pr.min = '0'; pr.inputMode = 'decimal'; pr.value = p.price;
+    var hb = document.createElement('button'); hb.className = 'mini'; hb.textContent = 'Hide';
     nm.addEventListener('change', function(){ var v = nm.value.trim(); if (!v) { nm.value = p.name; return; } saveProduct(p, { name: v }, function(){ nm.value = p.name; }); });
     pr.addEventListener('change', function(){ var v = parseFloat(pr.value); if (isNaN(v) || v < 0) { pr.value = p.price; return; } saveProduct(p, { price: v }, function(){ pr.value = p.price; }); });
-    r.appendChild(nm); r.appendChild(pr); el.appendChild(r);
+    hb.addEventListener('click', function(){ setActive(p, false); });
+    r.appendChild(nm); r.appendChild(pr); r.appendChild(hb); el.appendChild(r);
   });
+  if (hidden.length) {
+    var h = document.createElement('div'); h.className = 'note'; h.style.marginTop = '14px'; h.textContent = 'Hidden items (not on the Sell screen):';
+    el.appendChild(h);
+    hidden.forEach(function(p){
+      var r = document.createElement('div'); r.className = 'row';
+      var t = document.createElement('span'); t.className = 'note'; t.style.flex = '1'; t.textContent = p.name + ' \u2013 ' + money(p.price);
+      var sbtn = document.createElement('button'); sbtn.className = 'mini'; sbtn.textContent = 'Show';
+      sbtn.addEventListener('click', function(){ setActive(p, true); });
+      r.appendChild(t); r.appendChild(sbtn); el.appendChild(r);
+    });
+  }
 }
 async function saveProduct(p, change, undo){
   var r = await sb.from('products').update(change).eq('id', p.id);
@@ -533,10 +552,16 @@ async function saveProduct(p, change, undo){
   Object.assign(p, change); try { localStorage.setItem('krispy_products', JSON.stringify(products)); } catch (e) {}
   $('p-msg').textContent = 'Saved.';
 }
+async function setActive(p, on){
+  var r = await sb.from('products').update({ active: on }).eq('id', p.id);
+  if (r.error) { $('p-msg').textContent = 'Not saved: ' + r.error.message; return; }
+  $('p-msg').textContent = on ? p.name + ' is back on the Sell screen.' : p.name + ' is hidden from the Sell screen.';
+  await loadProducts(); renderMenu();
+}
 $('n-add').addEventListener('click', async function(){
   var name = $('n-name').value.trim(), price = parseFloat($('n-price').value);
   if (!name || isNaN(price) || price < 0) { $('n-msg').textContent = 'Enter an item name and a price.'; return; }
-  var sort = products.reduce(function(a, p){ return Math.max(a, p.sort || 0); }, 0) + 1;
+  var sort = allProducts.reduce(function(a, p){ return Math.max(a, p.sort || 0); }, 0) + 1;
   var r = await sb.from('products').insert({ name: name, price: price, sort: sort });
   if (r.error) { $('n-msg').textContent = 'Not added: ' + r.error.message; return; }
   $('n-name').value = ''; $('n-price').value = ''; $('n-msg').textContent = 'Added: ' + name;

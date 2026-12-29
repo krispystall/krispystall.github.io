@@ -71,6 +71,14 @@ label.lab{display:block;font-size:14px;margin-top:6px}
 #login{max-width:420px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 20px 20px}
 #login img{display:block;width:130px;height:130px;margin:0 auto 12px;border-radius:50%}
 .hide{display:none!important}
+.order{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:2px solid #000;border-radius:14px;padding:12px;margin-bottom:10px}
+.order .no{font-size:28px;font-weight:800;min-width:64px}
+.order .its{flex:1;min-width:0;font-size:17px;font-weight:700;line-height:1.5}
+.order .wait{font-size:14px;color:var(--mute);margin-top:4px;font-weight:600}
+.order input[type=checkbox]{width:40px;height:40px;margin:2px 0 0}
+.order.done{border-color:var(--line);opacity:.55}
+.order.done .no,.order.done .its{text-decoration:line-through}
+.toast .big{display:block;font-size:40px;line-height:1.1}
 .mini{flex:none;padding:10px 12px;border:2px solid #000;border-radius:8px;background:#fff;color:#000;font-size:14px;font-weight:700}
 </style>
 </head>
@@ -146,6 +154,11 @@ label.lab{display:block;font-size:14px;margin-top:6px}
   </div>
 </main>
 
+<main id="m-orders" class="hide">
+  <div id="olist"></div>
+  <div class="note" style="text-align:center;margin-top:10px">Tick an order when it is handed to the customer. Tap the tick again to undo. Done orders clear after 30 minutes.</div>
+</main>
+
 <main id="m-set" class="hide">
   <div class="card">
     <h3>Sound on this phone</h3>
@@ -191,7 +204,7 @@ label.lab{display:block;font-size:14px;margin-top:6px}
    Paste your project's URL and anon (public) key below.
    ===================================================================== */
 var SUPABASE_URL = 'https://rrrzzuwrrbeuwrbknxgj.supabase.co';
-var SUPABASE_ANON_KEY = 'sb_publishable_X0WIWBQAWyvL0Q32qH-XoA_kgRyVwNG';
+var SUPABASE_ANON_KEY = ''sb_publishable_X0WIWBQAWyvL0Q32qH-XoA_kgRyVwNG';
 
 var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { storageKey: 'krispy-auth', persistSession: true, autoRefreshToken: true }
@@ -306,8 +319,76 @@ async function sell(pay, img){
   try { await qPut(sale); }
   catch (e) { toast('Could not save this sale on the phone. Please submit again.', true); return; }
   cart = {}; renderCart();
-  chaChing(); toast('Paid ' + money(tot) + ' ✓');
+  var no = addOrder(sale);
+  chaChing(); orderToast(no, tot);
   syncNow();
+}
+
+/* ---------- Orders (staff): saved on this phone, works without internet ---------- */
+var orders = [];
+try { orders = JSON.parse(localStorage.getItem('krispy_orders') || '[]'); } catch (e) {}
+function saveOrders(){ try { localStorage.setItem('krispy_orders', JSON.stringify(orders)); } catch (e) {} }
+function nextOrderNo(){
+  var today = klDate(), c = {};
+  try { c = JSON.parse(localStorage.getItem('krispy_orderno') || '{}'); } catch (e) {}
+  var n = c.day === today ? (c.n || 0) + 1 : 1;   // restarts at 1 every day
+  try { localStorage.setItem('krispy_orderno', JSON.stringify({ day: today, n: n })); } catch (e) {}
+  return n;
+}
+function addOrder(sale){
+  var no = nextOrderNo();
+  orders.push({ id: sale.id, no: no, t: Date.parse(sale.sold_at), items: sale.items.map(function(i){ return { name: i.name, qty: i.qty }; }), done: null });
+  saveOrders(); ordersBadge();
+  return no;
+}
+function cleanOrders(){
+  var now = Date.now(), today = klDate();
+  var keep = orders.filter(function(o){
+    if (o.done) return now - o.done < 30 * 60000;                 // done orders stay 30 minutes
+    return klDate(new Date(o.t)) === today || now - o.t < 12 * 3600000;  // waiting orders stay until the next day
+  });
+  if (keep.length !== orders.length) { orders = keep; saveOrders(); }
+}
+function waitText(t){
+  var m = Math.floor((Date.now() - t) / 60000);
+  return m < 1 ? 'just now' : m + ' min';
+}
+function ordersBadge(){
+  var b = $('t-orders'); if (!b) return;
+  var n = orders.filter(function(o){ return !o.done; }).length;
+  b.textContent = n ? 'Orders (' + n + ')' : 'Orders';
+}
+function renderOrders(){
+  cleanOrders(); ordersBadge();
+  var el = $('olist'); el.innerHTML = '';
+  var waiting = orders.filter(function(o){ return !o.done; }).sort(function(a, b){ return a.t - b.t; });
+  var done = orders.filter(function(o){ return o.done; }).sort(function(a, b){ return b.done - a.done; });
+  if (!waiting.length && !done.length) { var n = document.createElement('div'); n.className = 'note'; n.style.textAlign = 'center'; n.style.marginTop = '30px'; n.textContent = 'No orders yet.'; el.appendChild(n); return; }
+  waiting.concat(done).forEach(function(o){
+    var card = document.createElement('label'); card.className = 'order' + (o.done ? ' done' : '');
+    var no = document.createElement('div'); no.className = 'no'; no.textContent = '#' + o.no;
+    var its = document.createElement('div'); its.className = 'its';
+    o.items.forEach(function(i){ var d = document.createElement('div'); d.textContent = i.qty + ' x ' + i.name; its.appendChild(d); });
+    var w = document.createElement('div'); w.className = 'wait'; w.textContent = o.done ? 'Done' : 'Waiting ' + waitText(o.t);
+    its.appendChild(w);
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!o.done;
+    cb.addEventListener('change', function(){
+      o.done = cb.checked ? Date.now() : null; saveOrders(); ordersBadge();
+      card.className = 'order' + (o.done ? ' done' : '');
+      w.textContent = o.done ? 'Done' : 'Waiting ' + waitText(o.t);
+      clearTimeout(renderOrders.h); renderOrders.h = setTimeout(renderOrders, 1500);   // move it after a moment, so a double tap can't hit the next order
+    });
+    card.appendChild(no); card.appendChild(its); card.appendChild(cb);
+    el.appendChild(card);
+  });
+}
+setInterval(function(){ cleanOrders(); ordersBadge(); if (current === 'orders' && !document.hidden) renderOrders(); }, 30000);
+function orderToast(no, tot){
+  var t = $('toast'); t.innerHTML = '';
+  var big = document.createElement('span'); big.className = 'big'; big.textContent = 'Order #' + no;
+  t.appendChild(big); t.appendChild(document.createTextNode('Paid ' + money(tot) + ' \u2713'));
+  t.className = 'toast'; t.style.display = 'block'; t.style.textAlign = 'center';
+  clearTimeout(toast.h); toast.h = setTimeout(function(){ t.style.display = 'none'; }, 3500);
 }
 
 /* ---------- waiting-to-send queue (IndexedDB, survives app restarts) ---------- */
@@ -587,12 +668,14 @@ $('c-logout').addEventListener('click', async function(){
 var current = 'sell';
 function buildTabs(){
   var t = $('tabs'); t.innerHTML = '';
-  var list = ROLE === 'owner' ? [['sell','Sell'],['today','Today'],['menu','Menu'],['set','Settings']] : [['sell','Sell'],['set','Settings']];
+  var list = ROLE === 'owner' ? [['sell','Sell'],['today','Today'],['menu','Menu'],['set','Settings']] : [['sell','Sell'],['orders','Orders'],['set','Settings']];
   list.forEach(function(x){ var b = document.createElement('button'); b.id = 't-' + x[0]; b.textContent = x[1]; b.addEventListener('click', function(){ tab(x[0]); }); t.appendChild(b); });
+  cleanOrders(); ordersBadge();
 }
 function tab(n){
   current = n;
-  ['sell','today','menu','set'].forEach(function(k){ show('m-' + k, k === n); var b = $('t-' + k); if (b) b.className = k === n ? 'on' : ''; });
+  ['sell','orders','today','menu','set'].forEach(function(k){ show('m-' + k, k === n); var b = $('t-' + k); if (b) b.className = k === n ? 'on' : ''; });
+  if (n === 'orders') renderOrders();
   show('bar', n === 'sell');
   if (n === 'today') { viewDay = klDate(); renderDay(); }
   if (n === 'menu') renderMenu();
